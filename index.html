@@ -627,11 +627,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">계급 구분 *</label>
-            <select id="soldierRank" required
+            <select id="soldierRank" required onchange="updateOrganizationOptionsByRank()"
               class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600 font-bold">
               <optgroup label="[간부] 부사관">
                 <option value="하사">하사</option>
-                <option value="중사" selected>중사</option>
+                <option value="중사">중사</option>
                 <option value="상사">상사</option>
                 <option value="원사">원사</option>
               </optgroup>
@@ -644,7 +644,7 @@
                 <option value="병장">병장</option>
                 <option value="상병">상병</option>
                 <option value="일병">일병</option>
-                <option value="이병">이병</option>
+                <option value="이병" selected>이병</option>
               </optgroup>
             </select>
           </div>
@@ -669,7 +669,7 @@
               </select>
             </div>
             <div>
-              <span class="text-[10px] text-slate-400 font-semibold block mb-0.5">소대</span>
+              <span id="soldierPlatoonLabel" class="text-[10px] text-slate-400 font-semibold block mb-0.5">소대</span>
               <select id="soldierPlatoon" required
                 class="w-full text-xs p-2 border rounded-lg font-medium focus:ring-2 focus:ring-military-600">
                 <option value="1소대">1소대</option>
@@ -679,15 +679,13 @@
               </select>
             </div>
             <div>
-              <span class="text-[10px] text-slate-400 font-semibold block mb-0.5">분대/직책</span>
+              <span id="soldierSquadLabel" class="text-[10px] text-slate-400 font-semibold block mb-0.5">분대</span>
               <select id="soldierSquad" required
                 class="w-full text-xs p-2 border rounded-lg font-medium focus:ring-2 focus:ring-military-600">
                 <option value="1분대">1분대</option>
                 <option value="2분대">2분대</option>
                 <option value="3분대">3분대</option>
                 <option value="본부분대">본부분대</option>
-                <option value="소대장">소대장</option>
-                <option value="부소대장">부소대장</option>
                 <option value="포반">포반</option>
               </select>
             </div>
@@ -1153,16 +1151,24 @@
     };
 
     const ROLE_WEIGHT = {
-      '소대장': 1,
-      '부소대장': 2,
-      '본부분대': 3,
-      '1분대': 4,
-      '2분대': 5,
-      '3분대': 6,
-      '포반': 7
+      '중대장': 1,
+      '부중대장': 2,
+      '작전장교': 3,
+      '주임원사': 4,
+      '행정보급관': 5,
+      '소대장': 6,
+      '부소대장': 7,
+      '담당관': 8,
+      '소대본부': 9,
+      '본부분대': 10,
+      '1분대': 11,
+      '2분대': 12,
+      '3분대': 13,
+      '포반': 14
     };
 
     const PLATOON_WEIGHT = {
+      '중대본부': 0,
       '1소대': 1,
       '2소대': 2,
       '3소대': 3,
@@ -1262,17 +1268,17 @@
           html += `
             <div class="bg-amber-50/70 border border-amber-300 rounded-lg p-2">
               <div class="text-[10px] font-black text-amber-950 flex items-center gap-1 mb-1.5 pb-1 border-b border-amber-200/80">
-                <i class="fa-solid fa-crown text-amber-600"></i> 소대 지휘부 (간부)
+                <i class="fa-solid fa-crown text-amber-600"></i> ${platKey === '중대본부' ? '중대 지휘부 (간부)' : '소대 지휘부 (간부)'}
               </div>
               <div class="space-y-1">
           `;
 
           commanders.forEach(s => {
             const { role } = parseSquadParts(s.squad);
-            let roleBadge = role === '소대장'
-              ? `<span class="text-[9px] bg-amber-500 text-slate-950 font-black px-1.5 py-0.2 rounded shadow-2xs">소대장</span>`
-              : (role === '부소대장'
-                ? `<span class="text-[9px] bg-amber-200 text-amber-950 font-black px-1.5 py-0.2 rounded border border-amber-400">부소대장</span>`
+            let roleBadge = (role === '중대장' || role === '소대장')
+              ? `<span class="text-[9px] bg-amber-500 text-slate-950 font-black px-1.5 py-0.2 rounded shadow-2xs">${role}</span>`
+              : (['부중대장', '부소대장', '행정보급관', '주임원사'].includes(role)
+                ? `<span class="text-[9px] bg-amber-200 text-amber-950 font-black px-1.5 py-0.2 rounded border border-amber-400">${role}</span>`
                 : `<span class="text-[9px] bg-slate-200 text-slate-700 font-bold px-1.5 py-0.2 rounded">${role}</span>`);
 
             let statusBadge = `<span class="text-[9px] font-black px-1.5 py-0.2 rounded border bg-emerald-100 text-emerald-900 border-emerald-300">정상</span>`;
@@ -1968,10 +1974,84 @@
       showToast('근무 배정이 취소되었습니다.');
     }
 
+    function getOrgConfigByRank(rank) {
+      if (rank === '대위') {
+        return {
+          platoonLabel: '소속',
+          platoons: ['중대본부', '본부소대', '1소대', '2소대', '3소대'],
+          squadLabel: '직책',
+          roles: ['중대장', '부중대장', '작전장교']
+        };
+      }
+      if (rank === '소위' || rank === '중위') {
+        return {
+          platoonLabel: '소대',
+          platoons: ['1소대', '2소대', '3소대', '본부소대'],
+          squadLabel: '직책',
+          roles: ['소대장', '부중대장', '작전장교', '소대본부']
+        };
+      }
+      if (rank === '상사' || rank === '원사') {
+        return {
+          platoonLabel: '소속/소대',
+          platoons: ['본부소대', '중대본부', '1소대', '2소대', '3소대'],
+          squadLabel: '직책',
+          roles: ['행정보급관', '주임원사', '부소대장', '담당관']
+        };
+      }
+      if (rank === '하사' || rank === '중사') {
+        return {
+          platoonLabel: '소대',
+          platoons: ['1소대', '2소대', '3소대', '본부소대'],
+          squadLabel: '직책',
+          roles: ['부소대장', '담당관', '행정보급관', '소대본부']
+        };
+      }
+      return {
+        platoonLabel: '소대',
+        platoons: ['1소대', '2소대', '3소대', '본부소대'],
+        squadLabel: '분대',
+        roles: ['1분대', '2분대', '3분대', '본부분대', '포반']
+      };
+    }
+
+    function setSelectOptions(selectEl, options, preferredValue) {
+      const current = preferredValue !== undefined ? preferredValue : selectEl.value;
+      selectEl.innerHTML = options.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+      if (current && options.includes(current)) {
+        selectEl.value = current;
+      } else if (options.length > 0) {
+        selectEl.value = options[0];
+      }
+    }
+
+    function setSelectValueWithFallback(selectEl, value) {
+      if (!value) return;
+      const exists = Array.from(selectEl.options).some(opt => opt.value === value);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = value;
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = value;
+    }
+
+    function updateOrganizationOptionsByRank() {
+      const rank = document.getElementById('soldierRank').value;
+      const config = getOrgConfigByRank(rank);
+      document.getElementById('soldierPlatoonLabel').innerText = config.platoonLabel;
+      document.getElementById('soldierSquadLabel').innerText = config.squadLabel;
+      setSelectOptions(document.getElementById('soldierPlatoon'), config.platoons);
+      setSelectOptions(document.getElementById('soldierSquad'), config.roles);
+    }
+
     function openAddSoldierModal() {
       document.getElementById('soldierModalTitle').innerHTML = '<i class="fa-solid fa-user-plus text-military-700"></i> 신규 인원 등록 (간부·용사)';
       document.getElementById('editSoldierId').value = '';
       document.getElementById('soldierForm').reset();
+      document.getElementById('soldierRank').value = '이병';
+      updateOrganizationOptionsByRank();
       document.getElementById('btnDeleteSoldier').classList.add('hidden');
       document.getElementById('soldierModal').classList.remove('hidden');
     }
@@ -1982,12 +2062,13 @@
       document.getElementById('soldierModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-military-700"></i> 인원 정보 및 특이사항 수정';
       document.getElementById('editSoldierId').value = s.id;
       document.getElementById('soldierRank').value = s.rank;
+      updateOrganizationOptionsByRank();
       document.getElementById('soldierName').value = s.name;
 
       const parts = (s.squad || '').split(' ');
-      if (parts[0]) document.getElementById('soldierCompany').value = parts[0];
-      if (parts[1]) document.getElementById('soldierPlatoon').value = parts[1];
-      if (parts[2]) document.getElementById('soldierSquad').value = parts[2];
+      if (parts[0]) setSelectValueWithFallback(document.getElementById('soldierCompany'), parts[0]);
+      if (parts[1]) setSelectValueWithFallback(document.getElementById('soldierPlatoon'), parts[1]);
+      if (parts[2]) setSelectValueWithFallback(document.getElementById('soldierSquad'), parts[2]);
 
       document.getElementById('soldierStatus').value = s.status;
       document.getElementById('soldierNotes').value = s.notes || '';
