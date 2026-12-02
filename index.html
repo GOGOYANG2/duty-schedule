@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>국방 부대 당직·근무 종합 일정표 (간부·용사 직책 분리 체계)</title>
+  <title>국방 부대 당직·근무 종합 일정표</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
@@ -11,7 +12,8 @@
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Google Fonts: Noto Sans KR -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -34,8 +36,10 @@
     }
   </script>
   <style>
-    body { font-family: 'Noto Sans KR', sans-serif; }
-    
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+
     /* ============================================================== */
     /* [인쇄 전용 스타일: A4 가로 1장 완벽 맞춤 - 적정 비율 85% 최적화] */
     /* ============================================================== */
@@ -43,12 +47,21 @@
       size: A4 landscape;
       margin: 5mm 8mm;
     }
+
     @media print {
+
       /* 1. 웹 화면 전용 컨트롤 및 불필요 요소 완전 제거 */
-      header, footer, #leftSidebar, #toastNotice, .no-print, #scheduleControlBar, #bottomGuideBar, .print-hidden {
+      header,
+      footer,
+      #leftSidebar,
+      #toastNotice,
+      .no-print,
+      #scheduleControlBar,
+      #bottomGuideBar,
+      .print-hidden {
         display: none !important;
       }
-      
+
       body {
         background: white !important;
         color: black !important;
@@ -58,7 +71,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      
+
       main {
         max-width: 100% !important;
         width: 100% !important;
@@ -66,12 +79,12 @@
         margin: 0 !important;
         display: block !important;
       }
-      
+
       #scheduleSection {
         width: 100% !important;
         gap: 0 !important;
       }
-      
+
       /* 2. 테이블 컨테이너 및 표 1페이지 맞춤 */
       .timetable-container {
         box-shadow: none !important;
@@ -81,20 +94,20 @@
         overflow: visible !important;
         page-break-inside: avoid !important;
       }
-      
+
       table {
         width: 100% !important;
         min-width: 100% !important;
         border-collapse: collapse !important;
       }
-      
+
       thead th {
         padding: 3.5px 2px !important;
         font-size: 10.5px !important;
         border-bottom: 1.5px solid #000 !important;
         position: static !important;
       }
-      
+
       /* 섹션 구분 배너 (간부 구역 / 용사 구역) */
       tbody tr td[colspan] {
         padding: 2px 5px !important;
@@ -103,7 +116,7 @@
         border-top: 1px solid #475569 !important;
         border-bottom: 1px solid #94a3b8 !important;
       }
-      
+
       /* 좌측 직책 열 */
       tbody th {
         padding: 2px 4px !important;
@@ -112,7 +125,7 @@
         position: static !important;
         line-height: 1.2 !important;
       }
-      
+
       /* 근무 셀 적정 높이로 확대 (A4 가로 기준 85% 균형감 확보) */
       .duty-cell {
         min-height: auto !important;
@@ -121,13 +134,13 @@
         border-bottom: 1px solid #cbd5e1 !important;
         border-right: 1px solid #cbd5e1 !important;
       }
-      
+
       .today-col-cell {
         background-color: transparent !important;
         border-left: 1px solid #cbd5e1 !important;
         border-right: 1px solid #cbd5e1 !important;
       }
-      
+
       /* 명찰 디자인 */
       .duty-cell .group {
         padding: 1.5px 3px !important;
@@ -136,59 +149,80 @@
         box-shadow: none !important;
         min-height: 22px !important;
       }
-      
-      .duty-cell .group span, .duty-cell .group div {
+
+      .duty-cell .group span,
+      .duty-cell .group div {
         line-height: 1.2 !important;
       }
-      
+
       /* 빈 셀 */
       .duty-cell div[title="근무자 배정하기"] {
         min-height: 22px !important;
         border: none !important;
       }
+
       .duty-cell div[title="근무자 배정하기"] i {
         display: none !important;
       }
-      
+
       /* 빠른 삭제(X) 버튼 인쇄 시 숨김 */
       .duty-cell button {
         display: none !important;
       }
-      
+
       /* 행 분할 방지 */
       tr {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
     }
+
     /* ============================================================== */
 
     .duty-cell {
       min-height: 52px;
       transition: all 0.15s ease;
     }
+
     .today-col-cell {
-      background-color: rgba(254, 243, 199, 0.35); /* 은은한 앰버 틴트 */
+      background-color: rgba(254, 243, 199, 0.35);
+      /* 은은한 앰버 틴트 */
       border-left: 2px solid #f59e0b !important;
       border-right: 2px solid #f59e0b !important;
     }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
   </style>
 </head>
+
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
 
   <!-- ========================================== -->
   <script>
-    const DEFAULT_SUPABASE_URL = "";
-    const DEFAULT_SUPABASE_KEY = "";
+    const DEFAULT_SUPABASE_URL = "https://heqcdusrtgmpiovijbrc.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "sb_publishable_aDQVGPh1AbSGeNjKbQUnyw_uHvJu4R4";
   </script>
   <!-- ========================================== -->
 
   <!-- 토스트 알림창 (클립보드 복사 등 알림) -->
-  <div id="toastNotice" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transform -translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full shadow-2xl border border-slate-700 flex items-center gap-2">
+  <div id="toastNotice"
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transform -translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full shadow-2xl border border-slate-700 flex items-center gap-2">
     <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
     <span id="toastMessage">알림 메시지</span>
   </div>
@@ -197,13 +231,13 @@
   <header class="bg-military-900 text-white shadow-md sticky top-0 z-40 border-b border-military-800">
     <div class="max-w-[1920px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap justify-between items-center gap-2">
       <div class="flex items-center space-x-3">
-        <div class="w-8 h-8 rounded-lg bg-military-600 flex items-center justify-center text-white text-base shadow border border-military-500">
+        <div
+          class="w-8 h-8 rounded-lg bg-military-600 flex items-center justify-center text-white text-base shadow border border-military-500">
           <i class="fa-solid fa-shield-halved"></i>
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-black tracking-tight flex items-center gap-2">
             부대 당직·근무 종합 일정표
-            <span class="text-[10px] bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded shadow-xs">간부·용사 직책 분리</span>
           </h1>
         </div>
       </div>
@@ -211,20 +245,16 @@
       <!-- 상단 퀵 액션 버튼군 -->
       <div class="flex items-center gap-2 flex-wrap">
         <!-- 일일 근무명단 원클릭 복사 버튼 (군 업무 필수 편의 기능) -->
-        <button onclick="copyTodayDutyReport()" class="no-print px-3 py-1.5 rounded-lg text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer">
+        <button onclick="copyTodayDutyReport()"
+          class="no-print px-3 py-1.5 rounded-lg text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer">
           <i class="fa-solid fa-clipboard-list text-emerald-200"></i>
           <span>오늘 근무명단 복사</span>
         </button>
 
         <!-- 일정표 인쇄 -->
-        <button onclick="window.print()" class="no-print px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 flex items-center gap-1.5 transition">
+        <button onclick="window.print()"
+          class="no-print px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 flex items-center gap-1.5 transition">
           <i class="fa-solid fa-print"></i> 인쇄
-        </button>
-
-        <!-- Supabase 연동 상태 -->
-        <button onclick="openConfigModal()" title="데이터베이스 연동 설정" class="no-print px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 flex items-center gap-1.5 transition">
-          <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span id="connectionText" class="text-[11px]">연동 상태</span>
         </button>
       </div>
     </div>
@@ -234,15 +264,18 @@
   <main class="flex-1 max-w-[1920px] w-full mx-auto p-2 sm:p-4 flex gap-3.5 items-start relative">
 
     <!-- [좌측 인원 현황 사이드바] -->
-    <aside id="leftSidebar" class="w-[370px] shrink-0 flex flex-col gap-2.5 transition-all duration-200 ease-in-out relative">
-      
+    <aside id="leftSidebar"
+      class="w-[370px] shrink-0 flex flex-col gap-2.5 transition-all duration-200 ease-in-out relative">
+
       <!-- 사이드바 상단 헤더 (단일 토글 버튼 정책에 따라 중복 버튼 제거 및 깔끔한 타이틀화) -->
-      <div class="bg-slate-900 text-white rounded-xl p-2.5 px-3 flex justify-between items-center shadow-sm border border-slate-800">
+      <div
+        class="bg-slate-900 text-white rounded-xl p-2.5 px-3 flex justify-between items-center shadow-sm border border-slate-800">
         <div class="flex items-center gap-2 text-xs font-black">
           <i class="fa-solid fa-id-card-clip text-amber-400 text-sm"></i>
           <span>부대 인원 관리 패널</span>
         </div>
-        <span class="text-[10px] text-slate-400 font-bold bg-slate-800 px-2 py-0.5 rounded border border-slate-700">인원·특이사항</span>
+        <span
+          class="text-[10px] text-slate-400 font-bold bg-slate-800 px-2 py-0.5 rounded border border-slate-700">인원·특이사항</span>
       </div>
 
       <!-- 상단 원클릭 소대/분대 다중 필터 바 및 실시간 인원 검색창 -->
@@ -252,52 +285,71 @@
             <span class="text-xs font-black text-slate-800 flex items-center gap-1">
               <i class="fa-solid fa-sitemap text-military-700"></i> 소대/분대 필터
             </span>
-            <span class="text-[10px] text-military-800 bg-military-50 px-1.5 py-0.2 rounded border border-military-200 font-extrabold">다중 선택 가능</span>
+            <span
+              class="text-[10px] text-military-800 bg-military-50 px-1.5 py-0.2 rounded border border-military-200 font-extrabold">다중
+              선택 가능</span>
           </div>
-          <button onclick="openAddSoldierModal()" class="text-[11px] font-bold bg-military-700 hover:bg-military-800 text-white px-2.5 py-1 rounded-lg flex items-center gap-1 transition shadow-2xs">
+          <button onclick="openAddSoldierModal()"
+            class="text-[11px] font-bold bg-military-700 hover:bg-military-800 text-white px-2.5 py-1 rounded-lg flex items-center gap-1 transition shadow-2xs">
             <i class="fa-solid fa-user-plus text-[10px]"></i> 신규 인원 등록
           </button>
         </div>
 
         <!-- 1. 소대 다중 선택 탭 버튼 -->
         <div class="grid grid-cols-5 gap-1 text-xs font-bold">
-          <button onclick="togglePlatoonFilter('전체')" id="qf-전체" class="qf-btn py-1.5 px-1 rounded-lg bg-military-800 text-white font-black text-center transition">전체</button>
-          <button onclick="togglePlatoonFilter('1소대')" id="qf-1소대" class="qf-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-center transition">1소대</button>
-          <button onclick="togglePlatoonFilter('2소대')" id="qf-2소대" class="qf-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-center transition">2소대</button>
-          <button onclick="togglePlatoonFilter('3소대')" id="qf-3소대" class="qf-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-center transition">3소대</button>
-          <button onclick="togglePlatoonFilter('본부소대')" id="qf-본부소대" class="qf-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-center transition">본부</button>
+          <button onclick="togglePlatoonFilter('전체')" id="qf-전체"
+            class="qf-btn py-1.5 px-1 rounded-lg bg-military-800 text-white font-black text-center transition">전체</button>
+          <button onclick="togglePlatoonFilter('1소대')" id="qf-1소대"
+            class="qf-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-center transition">1소대</button>
+          <button onclick="togglePlatoonFilter('2소대')" id="qf-2소대"
+            class="qf-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-center transition">2소대</button>
+          <button onclick="togglePlatoonFilter('3소대')" id="qf-3소대"
+            class="qf-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-center transition">3소대</button>
+          <button onclick="togglePlatoonFilter('본부소대')" id="qf-본부소대"
+            class="qf-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-center transition">본부</button>
         </div>
 
         <!-- 2. 분대 다중 선택 서브 탭 -->
         <div class="flex items-center gap-1 overflow-x-auto pb-0.5 text-[11px] font-semibold text-slate-600">
           <span class="text-slate-400 font-bold shrink-0 text-[10px]">분대:</span>
-          <button onclick="toggleSquadFilter('전체')" id="sq-전체" class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-800 text-white font-bold transition">전체</button>
-          <button onclick="toggleSquadFilter('1분대')" id="sq-1분대" class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">1분대</button>
-          <button onclick="toggleSquadFilter('2분대')" id="sq-2분대" class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">2분대</button>
-          <button onclick="toggleSquadFilter('3분대')" id="sq-3분대" class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">3분대</button>
-          <button onclick="toggleSquadFilter('포반')" id="sq-포반" class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">포반</button>
+          <button onclick="toggleSquadFilter('전체')" id="sq-전체"
+            class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-800 text-white font-bold transition">전체</button>
+          <button onclick="toggleSquadFilter('1분대')" id="sq-1분대"
+            class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">1분대</button>
+          <button onclick="toggleSquadFilter('2분대')" id="sq-2분대"
+            class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">2분대</button>
+          <button onclick="toggleSquadFilter('3분대')" id="sq-3분대"
+            class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">3분대</button>
+          <button onclick="toggleSquadFilter('포반')" id="sq-포반"
+            class="sq-btn px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">포반</button>
         </div>
 
         <!-- [편의성] 좌측 인원 실시간 검색창 -->
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs"></i>
-          <input type="text" id="sidebarSearchInput" oninput="renderSidebarSoldiers()" placeholder="이름/계급/특이사항 빠른 검색..." 
-                 class="w-full text-xs pl-7 pr-7 py-1.5 border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-military-600 font-bold text-slate-800">
-          <button type="button" onclick="clearSidebarSearch()" class="absolute right-2.5 top-1.5 text-slate-300 hover:text-slate-500 text-xs">
+          <input type="text" id="sidebarSearchInput" oninput="renderSidebarSoldiers()" placeholder="이름/계급/특이사항 빠른 검색..."
+            class="w-full text-xs pl-7 pr-7 py-1.5 border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-military-600 font-bold text-slate-800">
+          <button type="button" onclick="clearSidebarSearch()"
+            class="absolute right-2.5 top-1.5 text-slate-300 hover:text-slate-500 text-xs">
             <i class="fa-solid fa-circle-xmark"></i>
           </button>
         </div>
 
         <!-- 3. 인원 상태 집계 요약 칩 (가시성 강화) -->
-        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between text-[11px] font-medium gap-1">
+        <div
+          class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between text-[11px] font-medium gap-1">
           <div class="flex items-center gap-1 font-bold text-slate-800">
             <span class="font-black text-military-800" id="currentScopeLabel">전체 부대</span>
           </div>
           <div class="flex items-center gap-1 font-black text-[10px]">
-            <span class="text-emerald-800 bg-emerald-100/80 px-1.5 py-0.5 rounded border border-emerald-300">정상 <strong id="sumNormal">0</strong></span>
-            <span class="text-rose-800 bg-rose-100/80 px-1.5 py-0.5 rounded border border-rose-300">휴가 <strong id="sumVacation">0</strong></span>
-            <span class="text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded border border-amber-300">외출 <strong id="sumOut">0</strong></span>
-            <span class="text-purple-800 bg-purple-100/80 px-1.5 py-0.5 rounded border border-purple-300">열외 <strong id="sumPatient">0</strong></span>
+            <span class="text-emerald-800 bg-emerald-100/80 px-1.5 py-0.5 rounded border border-emerald-300">정상 <strong
+                id="sumNormal">0</strong></span>
+            <span class="text-rose-800 bg-rose-100/80 px-1.5 py-0.5 rounded border border-rose-300">휴가 <strong
+                id="sumVacation">0</strong></span>
+            <span class="text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded border border-amber-300">외출 <strong
+                id="sumOut">0</strong></span>
+            <span class="text-purple-800 bg-purple-100/80 px-1.5 py-0.5 rounded border border-purple-300">열외 <strong
+                id="sumPatient">0</strong></span>
           </div>
         </div>
       </div>
@@ -309,14 +361,18 @@
             <span class="text-xs font-black text-slate-800 flex items-center gap-1">
               <i class="fa-solid fa-users text-military-700"></i> 소속 인원
             </span>
-            <button onclick="resetAllSoldiers()" title="부대 인원 명단을 기본 표준 편제로 리셋" class="text-[10px] font-bold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-1.5 py-0.5 rounded border border-slate-200 hover:border-rose-300 transition flex items-center gap-0.5 cursor-pointer">
+            <button onclick="resetAllSoldiers()" title="부대 인원 명단을 기본 표준 편제로 리셋"
+              class="text-[10px] font-bold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-1.5 py-0.5 rounded border border-slate-200 hover:border-rose-300 transition flex items-center gap-0.5 cursor-pointer">
               <i class="fa-solid fa-rotate-left text-[9px]"></i> 초기화
             </button>
           </div>
           <div class="flex bg-slate-100 p-0.5 rounded text-[10px] font-bold">
-            <button onclick="setPersonFilter('전체')" id="tabAll" class="px-2 py-0.5 rounded bg-white text-slate-800 shadow-2xs">전체</button>
-            <button onclick="setPersonFilter('간부')" id="tabLeader" class="px-2 py-0.5 rounded text-slate-500">간부</button>
-            <button onclick="setPersonFilter('용사')" id="tabSoldier" class="px-2 py-0.5 rounded text-slate-500">용사</button>
+            <button onclick="setPersonFilter('전체')" id="tabAll"
+              class="px-2 py-0.5 rounded bg-white text-slate-800 shadow-2xs">전체</button>
+            <button onclick="setPersonFilter('간부')" id="tabLeader"
+              class="px-2 py-0.5 rounded text-slate-500">간부</button>
+            <button onclick="setPersonFilter('용사')" id="tabSoldier"
+              class="px-2 py-0.5 rounded text-slate-500">용사</button>
           </div>
         </div>
 
@@ -328,7 +384,7 @@
 
     <!-- [우측 와이드 영역]: 주간 당직·근무 종합 일정표 -->
     <section id="scheduleSection" class="flex-1 min-w-0 flex flex-col gap-2.5 transition-all duration-200 ease-in-out">
-      
+
       <!-- [인쇄 전용 공식 문서 헤더 - A4 가로 85% 황금비율 맞춤] -->
       <div id="printDocumentHeader" class="hidden print:block mb-2 text-black">
         <div class="flex justify-between items-end border-b-2 border-black pb-1.5">
@@ -359,25 +415,29 @@
       </div>
 
       <!-- 날짜 네비게이션 컨트롤 바 (웹 전용) -->
-      <div id="scheduleControlBar" class="bg-white p-2.5 sm:p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-2">
+      <div id="scheduleControlBar"
+        class="bg-white p-2.5 sm:p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-2">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          
+
           <!-- [단일 전용 토글 버튼] 인원패널 숨기기 / 열기 통합 버튼 (가시성 극대화) -->
-          <button id="btnMainToggleBar" onclick="toggleSidebar()" 
-                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 shadow-sm cursor-pointer bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 hover:scale-[1.02] active:scale-95">
+          <button id="btnMainToggleBar" onclick="toggleSidebar()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 shadow-sm cursor-pointer bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 hover:scale-[1.02] active:scale-95">
             <i class="fa-solid fa-angles-left text-amber-400" id="mainToggleIcon"></i>
             <span id="mainToggleText">인원 패널 숨기기</span>
           </button>
 
           <!-- 주간 이동 버튼군 -->
           <div class="inline-flex rounded-lg shadow-2xs border border-slate-300 overflow-hidden text-xs font-bold">
-            <button onclick="changeWeek(-1)" class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-200 text-slate-700 transition">
+            <button onclick="changeWeek(-1)"
+              class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-200 text-slate-700 transition">
               <i class="fa-solid fa-chevron-left mr-0.5"></i> 지난주
             </button>
-            <button onclick="goCurrentWeek()" class="px-3 py-1.5 bg-military-800 hover:bg-military-900 text-white transition border-x border-slate-300">
+            <button onclick="goCurrentWeek()"
+              class="px-3 py-1.5 bg-military-800 hover:bg-military-900 text-white transition border-x border-slate-300">
               오늘 주간
             </button>
-            <button onclick="changeWeek(1)" class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-200 text-slate-700 transition">
+            <button onclick="changeWeek(1)"
+              class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-200 text-slate-700 transition">
               다음주 <i class="fa-solid fa-chevron-right ml-0.5"></i>
             </button>
           </div>
@@ -386,7 +446,8 @@
           <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1">
             <i class="fa-regular fa-calendar-check text-military-700 text-xs"></i>
             <span class="text-[11px] text-slate-500 font-bold hidden sm:inline">날짜이동:</span>
-            <input type="date" id="directDatePicker" onchange="onDirectDateChange(this.value)" class="text-xs font-black text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+            <input type="date" id="directDatePicker" onchange="onDirectDateChange(this.value)"
+              class="text-xs font-black text-slate-800 bg-transparent focus:outline-none cursor-pointer">
           </div>
 
           <span id="weekTitle" class="text-xs sm:text-sm font-black text-slate-900 ml-1">
@@ -396,14 +457,18 @@
 
         <!-- 우측 직책 구분 배지 & 보고서 복사 & 배정 초기화 버튼 -->
         <div class="flex items-center gap-2 text-xs flex-wrap">
-          <button onclick="resetCurrentWeekSchedules()" class="no-print px-2.5 py-1.5 rounded-lg text-xs font-black text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-300 flex items-center gap-1 transition shadow-2xs cursor-pointer active:scale-95" title="이번 주 전체 근무 배정 초기화">
+          <button onclick="resetCurrentWeekSchedules()"
+            class="no-print px-2.5 py-1.5 rounded-lg text-xs font-black text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-300 flex items-center gap-1 transition shadow-2xs cursor-pointer active:scale-95"
+            title="이번 주 전체 근무 배정 초기화">
             <i class="fa-solid fa-rotate-left text-rose-600"></i>
             <span>배정 초기화</span>
           </button>
-          <span class="flex items-center gap-1 font-black text-amber-950 bg-amber-100 px-2.5 py-1 rounded-md border border-amber-300 text-[11px]">
+          <span
+            class="flex items-center gap-1 font-black text-amber-950 bg-amber-100 px-2.5 py-1 rounded-md border border-amber-300 text-[11px]">
             <i class="fa-solid fa-crown text-amber-600"></i> 간부 전용 (사관·부사관)
           </span>
-          <span class="flex items-center gap-1 font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-300 text-[11px]">
+          <span
+            class="flex items-center gap-1 font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-300 text-[11px]">
             <i class="fa-solid fa-person-military-rifle text-military-700"></i> 용사 전용 (당직병·초소·불침번)
           </span>
         </div>
@@ -421,13 +486,20 @@
                     <span>직책 / 시간대</span>
                   </div>
                 </th>
-                <th id="th-0" class="py-2.5 px-1 font-bold w-[12.8%]">월요일<br><span class="text-[10px] font-normal opacity-80" id="date-0"></span></th>
-                <th id="th-1" class="py-2.5 px-1 font-bold w-[12.8%]">화요일<br><span class="text-[10px] font-normal opacity-80" id="date-1"></span></th>
-                <th id="th-2" class="py-2.5 px-1 font-bold w-[12.8%]">수요일<br><span class="text-[10px] font-normal opacity-80" id="date-2"></span></th>
-                <th id="th-3" class="py-2.5 px-1 font-bold w-[12.8%]">목요일<br><span class="text-[10px] font-normal opacity-80" id="date-3"></span></th>
-                <th id="th-4" class="py-2.5 px-1 font-bold w-[12.8%]">금요일<br><span class="text-[10px] font-normal opacity-80" id="date-4"></span></th>
-                <th id="th-5" class="py-2.5 px-1 font-bold w-[12.8%] text-sky-300">토요일<br><span class="text-[10px] font-normal opacity-80" id="date-5"></span></th>
-                <th id="th-6" class="py-2.5 px-1 font-bold w-[12.8%] text-rose-300">일요일<br><span class="text-[10px] font-normal opacity-80" id="date-6"></span></th>
+                <th id="th-0" class="py-2.5 px-1 font-bold w-[12.8%]">월요일<br><span
+                    class="text-[10px] font-normal opacity-80" id="date-0"></span></th>
+                <th id="th-1" class="py-2.5 px-1 font-bold w-[12.8%]">화요일<br><span
+                    class="text-[10px] font-normal opacity-80" id="date-1"></span></th>
+                <th id="th-2" class="py-2.5 px-1 font-bold w-[12.8%]">수요일<br><span
+                    class="text-[10px] font-normal opacity-80" id="date-2"></span></th>
+                <th id="th-3" class="py-2.5 px-1 font-bold w-[12.8%]">목요일<br><span
+                    class="text-[10px] font-normal opacity-80" id="date-3"></span></th>
+                <th id="th-4" class="py-2.5 px-1 font-bold w-[12.8%]">금요일<br><span
+                    class="text-[10px] font-normal opacity-80" id="date-4"></span></th>
+                <th id="th-5" class="py-2.5 px-1 font-bold w-[12.8%] text-sky-300">토요일<br><span
+                    class="text-[10px] font-normal opacity-80" id="date-5"></span></th>
+                <th id="th-6" class="py-2.5 px-1 font-bold w-[12.8%] text-rose-300">일요일<br><span
+                    class="text-[10px] font-normal opacity-80" id="date-6"></span></th>
               </tr>
             </thead>
 
@@ -436,15 +508,19 @@
             </tbody>
           </table>
         </div>
-        
+
         <!-- 하단 가이드 바 (웹 전용) -->
-        <div id="bottomGuideBar" class="p-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center text-[11px] text-slate-600 gap-2">
+        <div id="bottomGuideBar"
+          class="p-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center text-[11px] text-slate-600 gap-2">
           <div class="flex items-center gap-3">
-            <span><i class="fa-solid fa-circle-info text-military-700 mr-1"></i>간부 직책(당직사관·부사관)은 <strong>간부만</strong>, 용사 직책은 <strong>용사만</strong> 배정됩니다.</span>
-            <span class="text-rose-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>휴가·외출·환자 인원 편성 시 경고 표시</span>
+            <span><i class="fa-solid fa-circle-info text-military-700 mr-1"></i>간부 직책(당직사관·부사관)은 <strong>간부만</strong>,
+              용사 직책은 <strong>용사만</strong> 배정됩니다.</span>
+            <span class="text-rose-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>휴가·외출·환자 인원 편성 시
+              경고 표시</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-slate-500 font-medium">* 명찰의 <span class="text-rose-600 font-bold">×</span> 버튼을 누르면 즉시 근무가 취소됩니다.</span>
+            <span class="text-slate-500 font-medium">* 명찰의 <span class="text-rose-600 font-bold">×</span> 버튼을 누르면 즉시 근무가
+              취소됩니다.</span>
           </div>
         </div>
       </div>
@@ -454,9 +530,10 @@
   <!-- ============================================================== -->
   <!-- 모달 1: 스마트 근무자 배정 모달 (원클릭 즉시 배정 & 실시간 검색) -->
   <!-- ============================================================== -->
-  <div id="slotAssignModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+  <div id="slotAssignModal"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 animate-scale-up flex flex-col max-h-[92vh]">
-      
+
       <!-- 모달 헤더 -->
       <div class="flex justify-between items-center pb-2.5 border-b border-slate-200">
         <div class="flex items-center gap-2">
@@ -465,14 +542,18 @@
           </h3>
           <span id="assignTargetTypeBadge" class="text-xs font-black px-2 py-0.5 rounded-full"></span>
         </div>
-        <button onclick="closeSlotAssignModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none cursor-pointer">&times;</button>
+        <button onclick="closeSlotAssignModal()"
+          class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none cursor-pointer">&times;</button>
       </div>
 
       <!-- 배정 대상 슬롯 정보 요약 -->
       <div class="my-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
-        <div><span class="text-slate-500">날짜:</span> <strong id="assignDateText" class="text-slate-900 font-black"></strong></div>
-        <div><span class="text-slate-500">직책:</span> <strong id="assignDutyText" class="text-military-800 font-black"></strong></div>
-        <div><span class="text-slate-500">시간:</span> <strong id="assignTimeText" class="text-slate-700 font-bold"></strong></div>
+        <div><span class="text-slate-500">날짜:</span> <strong id="assignDateText"
+            class="text-slate-900 font-black"></strong></div>
+        <div><span class="text-slate-500">직책:</span> <strong id="assignDutyText"
+            class="text-military-800 font-black"></strong></div>
+        <div><span class="text-slate-500">시간:</span> <strong id="assignTimeText"
+            class="text-slate-700 font-bold"></strong></div>
       </div>
 
       <!-- 간부/용사 전용 규정 알림 배너 -->
@@ -481,35 +562,44 @@
       <!-- 빠른 검색창 -->
       <div class="relative mb-2">
         <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
-        <input type="text" id="assignSearchInput" oninput="filterAssigneeCandidates()" placeholder="🔍 성명, 계급, 소속, 메모 검색..." 
-               class="w-full text-xs pl-8 pr-8 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-military-600 font-bold">
-        <button type="button" onclick="clearAssignSearch()" class="absolute right-3 top-2 text-slate-300 hover:text-slate-500 text-xs">
+        <input type="text" id="assignSearchInput" oninput="filterAssigneeCandidates()"
+          placeholder="🔍 성명, 계급, 소속, 메모 검색..."
+          class="w-full text-xs pl-8 pr-8 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-military-600 font-bold">
+        <button type="button" onclick="clearAssignSearch()"
+          class="absolute right-3 top-2 text-slate-300 hover:text-slate-500 text-xs">
           <i class="fa-solid fa-circle-xmark"></i>
         </button>
       </div>
 
       <!-- 빠른 소대 / 간부 칩 필터 -->
-      <div id="modalFilterChipsContainer" class="flex items-center gap-1 overflow-x-auto pb-1 mb-2 text-[11px] font-bold">
+      <div id="modalFilterChipsContainer"
+        class="flex items-center gap-1 overflow-x-auto pb-1 mb-2 text-[11px] font-bold">
       </div>
 
       <!-- 배정 가능 후보자 목록 (원클릭 즉시 배정 지원) -->
-      <div class="flex-1 overflow-y-auto max-h-[300px] border border-slate-200 rounded-xl p-2 space-y-1.5 bg-slate-50/50" id="assigneeCandidatesList">
+      <div
+        class="flex-1 overflow-y-auto max-h-[300px] border border-slate-200 rounded-xl p-2 space-y-1.5 bg-slate-50/50"
+        id="assigneeCandidatesList">
       </div>
 
       <!-- 출타/환자 경고 박스 -->
-      <div id="assignWarningBox" class="mt-2 p-2 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-800 font-bold hidden flex items-start gap-2">
+      <div id="assignWarningBox"
+        class="mt-2 p-2 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-800 font-bold hidden flex items-start gap-2">
         <i class="fa-solid fa-triangle-exclamation text-rose-600 text-sm mt-0.5"></i>
         <span id="assignWarningText"></span>
       </div>
 
       <!-- 하단 액션 버튼 바 -->
       <div class="flex justify-between items-center pt-3 border-t border-slate-200 mt-3">
-        <button type="button" id="btnDeleteSchedule" onclick="handleDeleteAssignedSchedule()" class="px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-300 rounded-lg hidden transition">
+        <button type="button" id="btnDeleteSchedule" onclick="handleDeleteAssignedSchedule()"
+          class="px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-300 rounded-lg hidden transition">
           <i class="fa-solid fa-trash-can mr-1"></i> 현재 배정 취소
         </button>
         <div class="flex gap-2 ml-auto">
-          <button type="button" onclick="closeSlotAssignModal()" class="px-3.5 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">닫기</button>
-          <button type="button" onclick="submitSlotAssign()" class="px-4 py-2 text-xs font-black text-white bg-military-700 hover:bg-military-800 rounded-lg shadow transition">
+          <button type="button" onclick="closeSlotAssignModal()"
+            class="px-3.5 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">닫기</button>
+          <button type="button" onclick="submitSlotAssign()"
+            class="px-4 py-2 text-xs font-black text-white bg-military-700 hover:bg-military-800 rounded-lg shadow transition">
             <i class="fa-solid fa-check mr-1"></i> 배정 완료
           </button>
         </div>
@@ -520,22 +610,25 @@
   <!-- ============================================================== -->
   <!-- 모달 2: 인원 등록 및 수정 모달 (간부·용사) -->
   <!-- ============================================================== -->
-  <div id="soldierModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+  <div id="soldierModal"
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 animate-scale-up">
       <div class="flex justify-between items-center mb-4 pb-2 border-b">
         <h3 id="soldierModalTitle" class="text-base font-bold text-slate-800 flex items-center gap-2">
           <i class="fa-solid fa-user-tag text-military-700"></i> 인원 등록 / 수정 (간부·용사)
         </h3>
-        <button onclick="closeSoldierModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+        <button onclick="closeSoldierModal()"
+          class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
       </div>
 
       <form id="soldierForm" onsubmit="saveSoldier(event)" class="space-y-3.5">
         <input type="hidden" id="editSoldierId">
-        
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">계급 구분 *</label>
-            <select id="soldierRank" required class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600 font-bold">
+            <select id="soldierRank" required
+              class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600 font-bold">
               <optgroup label="[간부] 부사관">
                 <option value="하사">하사</option>
                 <option value="중사" selected>중사</option>
@@ -557,7 +650,8 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">성명 *</label>
-            <input type="text" id="soldierName" required placeholder="예: 김민우" class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600 font-bold">
+            <input type="text" id="soldierName" required placeholder="예: 김민우"
+              class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600 font-bold">
           </div>
         </div>
 
@@ -566,7 +660,8 @@
           <div class="grid grid-cols-3 gap-2">
             <div>
               <span class="text-[10px] text-slate-400 font-semibold block mb-0.5">중대</span>
-              <select id="soldierCompany" required class="w-full text-xs p-2 border rounded-lg font-medium focus:ring-2 focus:ring-military-600">
+              <select id="soldierCompany" required
+                class="w-full text-xs p-2 border rounded-lg font-medium focus:ring-2 focus:ring-military-600">
                 <option value="1중대">1중대</option>
                 <option value="2중대">2중대</option>
                 <option value="3중대">3중대</option>
@@ -575,7 +670,8 @@
             </div>
             <div>
               <span class="text-[10px] text-slate-400 font-semibold block mb-0.5">소대</span>
-              <select id="soldierPlatoon" required class="w-full text-xs p-2 border rounded-lg font-medium focus:ring-2 focus:ring-military-600">
+              <select id="soldierPlatoon" required
+                class="w-full text-xs p-2 border rounded-lg font-medium focus:ring-2 focus:ring-military-600">
                 <option value="1소대">1소대</option>
                 <option value="2소대">2소대</option>
                 <option value="3소대">3소대</option>
@@ -584,7 +680,8 @@
             </div>
             <div>
               <span class="text-[10px] text-slate-400 font-semibold block mb-0.5">분대/직책</span>
-              <select id="soldierSquad" required class="w-full text-xs p-2 border rounded-lg font-medium focus:ring-2 focus:ring-military-600">
+              <select id="soldierSquad" required
+                class="w-full text-xs p-2 border rounded-lg font-medium focus:ring-2 focus:ring-military-600">
                 <option value="1분대">1분대</option>
                 <option value="2분대">2분대</option>
                 <option value="3분대">3분대</option>
@@ -599,7 +696,8 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">현재 상태 *</label>
-          <select id="soldierStatus" required class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600 font-bold">
+          <select id="soldierStatus" required
+            class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600 font-bold">
             <option value="정상근무">정상근무</option>
             <option value="휴가">휴가</option>
             <option value="외박">외박</option>
@@ -610,50 +708,21 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">개인별 메모 및 특이사항</label>
-          <textarea id="soldierNotes" rows="2" placeholder="예: 11/18~11/22 정기휴가, 발목 염좌 입초 열외 등" class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600"></textarea>
+          <textarea id="soldierNotes" rows="2" placeholder="예: 11/18~11/22 정기휴가, 발목 염좌 입초 열외 등"
+            class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-military-600"></textarea>
         </div>
 
         <div class="flex justify-between items-center pt-3 border-t">
-          <button type="button" id="btnDeleteSoldier" onclick="handleDeleteSoldier()" class="px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-300 rounded-lg hidden">
+          <button type="button" id="btnDeleteSoldier" onclick="handleDeleteSoldier()"
+            class="px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-300 rounded-lg hidden">
             <i class="fa-solid fa-trash-can mr-1"></i> 명단 삭제
           </button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="closeSoldierModal()" class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">취소</button>
-            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-military-700 hover:bg-military-800 rounded-lg">저장</button>
+            <button type="button" onclick="closeSoldierModal()"
+              class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">취소</button>
+            <button type="submit"
+              class="px-4 py-2 text-xs font-bold text-white bg-military-700 hover:bg-military-800 rounded-lg">저장</button>
           </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 모달 3: 수퍼베이스 설정 모달 -->
-  <div id="configModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 animate-scale-up">
-      <div class="flex justify-between items-center mb-4 pb-2 border-b">
-        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-database text-emerald-600"></i> Supabase 데이터베이스 연결 정보
-        </h3>
-        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
-      </div>
-
-      <div class="text-xs text-slate-600 space-y-2 mb-4 bg-slate-50 p-3 rounded-lg border border-slate-200">
-        <p>💡 <strong>한 번만 저장</strong>하면 브라우저에 저장되어 이후에는 이 설정창을 다시 열 필요가 없습니다.</p>
-      </div>
-
-      <form id="configForm" onsubmit="saveSupabaseConfig(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Project URL *</label>
-          <input type="url" id="cfgSupabaseUrl" required placeholder="https://xxxxxxxx.supabase.co" class="w-full text-xs p-2.5 border rounded-lg font-mono focus:ring-2 focus:ring-emerald-500">
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">anon public Key *</label>
-          <input type="text" id="cfgSupabaseKey" required placeholder="eyJh..." class="w-full text-xs p-2.5 border rounded-lg font-mono focus:ring-2 focus:ring-emerald-500">
-        </div>
-
-        <div class="flex justify-end gap-2 pt-3 border-t">
-          <button type="button" onclick="closeConfigModal()" class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">닫기</button>
-          <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-military-700 hover:bg-military-800 rounded-lg">저장 및 연동</button>
         </div>
       </form>
     </div>
@@ -794,7 +863,7 @@
       const endParts = weekDates[6].split('-');
       const periodString = `${startParts[0]}년 ${startParts[1]}월 ${startParts[2]}일 ~ ${endParts[1]}월 ${endParts[2]}일`;
       document.getElementById('weekTitle').innerText = `${periodString} 일정표`;
-      
+
       const printPeriodEl = document.getElementById('printPeriodText');
       if (printPeriodEl) {
         printPeriodEl.innerText = `편성 기간: ${startParts[0]}년 ${startParts[1]}월 ${startParts[2]}일(월) ~ ${endParts[1]}월 ${endParts[2]}일(일)`;
@@ -972,49 +1041,20 @@
     }
 
     function initSupabase() {
-      const storedUrl = localStorage.getItem('SPB_URL') || (typeof DEFAULT_SUPABASE_URL !== 'undefined' ? DEFAULT_SUPABASE_URL : '');
-      const storedKey = localStorage.getItem('SPB_KEY') || (typeof DEFAULT_SUPABASE_KEY !== 'undefined' ? DEFAULT_SUPABASE_KEY : '');
+      const supabaseUrl = typeof DEFAULT_SUPABASE_URL !== 'undefined' ? DEFAULT_SUPABASE_URL : '';
+      const supabaseKey = typeof DEFAULT_SUPABASE_KEY !== 'undefined' ? DEFAULT_SUPABASE_KEY : '';
 
-      document.getElementById('cfgSupabaseUrl').value = storedUrl;
-      document.getElementById('cfgSupabaseKey').value = storedKey;
-
-      if (storedUrl && storedKey) {
+      if (supabaseUrl && supabaseKey) {
         try {
-          supabaseClient = window.supabase.createClient(storedUrl, storedKey);
-          updateConnectionStatus(true);
+          supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
           loadData();
         } catch (e) {
           console.error(e);
-          updateConnectionStatus(false);
           loadMockData();
         }
       } else {
-        updateConnectionStatus(false);
         loadMockData();
       }
-    }
-
-    function updateConnectionStatus(isConnected) {
-      const dot = document.getElementById('connectionDot');
-      const text = document.getElementById('connectionText');
-      if (isConnected) {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
-        text.innerText = "연동 완료";
-      } else {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
-        text.innerText = "DB 미연동(모의데이터)";
-      }
-    }
-
-    function saveSupabaseConfig(e) {
-      e.preventDefault();
-      const url = document.getElementById('cfgSupabaseUrl').value.trim();
-      const key = document.getElementById('cfgSupabaseKey').value.trim();
-      localStorage.setItem('SPB_URL', url);
-      localStorage.setItem('SPB_KEY', key);
-      closeConfigModal();
-      initSupabase();
-      showToast('Supabase 연동이 저장되었습니다!');
     }
 
     async function loadData() {
@@ -1222,11 +1262,11 @@
 
           commanders.forEach(s => {
             const { role } = parseSquadParts(s.squad);
-            let roleBadge = role === '소대장' 
+            let roleBadge = role === '소대장'
               ? `<span class="text-[9px] bg-amber-500 text-slate-950 font-black px-1.5 py-0.2 rounded shadow-2xs">소대장</span>`
-              : (role === '부소대장' 
-                  ? `<span class="text-[9px] bg-amber-200 text-amber-950 font-black px-1.5 py-0.2 rounded border border-amber-400">부소대장</span>` 
-                  : `<span class="text-[9px] bg-slate-200 text-slate-700 font-bold px-1.5 py-0.2 rounded">${role}</span>`);
+              : (role === '부소대장'
+                ? `<span class="text-[9px] bg-amber-200 text-amber-950 font-black px-1.5 py-0.2 rounded border border-amber-400">부소대장</span>`
+                : `<span class="text-[9px] bg-slate-200 text-slate-700 font-bold px-1.5 py-0.2 rounded">${role}</span>`);
 
             let statusBadge = `<span class="text-[9px] font-black px-1.5 py-0.2 rounded border bg-emerald-100 text-emerald-900 border-emerald-300">정상</span>`;
             if (s.status === '휴가') statusBadge = `<span class="text-[9px] font-black px-1.5 py-0.2 rounded border bg-rose-100 text-rose-900 border-rose-300">휴가</span>`;
@@ -1332,10 +1372,10 @@
         // 간부 vs 용사 섹션 구분선
         if (slot.target !== lastTarget) {
           const sectionTr = document.createElement('tr');
-          sectionTr.className = slot.target === 'leader' 
+          sectionTr.className = slot.target === 'leader'
             ? "bg-amber-100 text-amber-950 font-black text-xs border-y-2 border-amber-400 tracking-wide"
             : "bg-slate-200 text-slate-900 font-black text-xs border-y-2 border-slate-300 tracking-wide";
-          
+
           sectionTr.innerHTML = `
             <td colspan="8" class="py-1.5 px-3 text-left">
               <div class="flex items-center gap-2">
@@ -1364,9 +1404,9 @@
             <div class="min-w-0">
               <div class="font-black ${isLeaderSlot ? 'text-amber-950' : 'text-slate-800'} text-xs flex items-center gap-1">
                 ${slot.name}
-                ${isLeaderSlot 
-                  ? '<span class="text-[8px] bg-amber-400 text-slate-950 font-black px-1 rounded">간부</span>' 
-                  : '<span class="text-[8px] bg-slate-200 text-slate-700 font-bold px-1 rounded">용사</span>'}
+                ${isLeaderSlot
+            ? '<span class="text-[8px] bg-amber-400 text-slate-950 font-black px-1 rounded">간부</span>'
+            : '<span class="text-[8px] bg-slate-200 text-slate-700 font-bold px-1 rounded">용사</span>'}
               </div>
               <div class="text-[10px] text-slate-500 font-medium">${slot.time}</div>
             </div>
@@ -1395,8 +1435,8 @@
             const platoonBadge = squadParts[1] || '';
             const squadBadge = squadParts[2] || '';
 
-            let cardBg = isAbnormal 
-              ? 'bg-rose-50 border-rose-300 hover:border-rose-500 shadow-xs' 
+            let cardBg = isAbnormal
+              ? 'bg-rose-50 border-rose-300 hover:border-rose-500 shadow-xs'
               : (isLeaderSlot ? 'bg-amber-100 border-amber-300 hover:border-amber-500 text-amber-950 shadow-xs' : 'bg-emerald-50 border-emerald-300 hover:border-emerald-500 text-emerald-950 shadow-xs');
 
             td.innerHTML = `
@@ -1582,7 +1622,7 @@
       if (targetType === 'leader') {
         badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 border border-amber-500";
         badge.innerHTML = '<i class="fa-solid fa-crown mr-1"></i>간부 전용 직책';
-        
+
         notice.className = "mb-2 p-2 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-amber-100 text-amber-950 border border-amber-300";
         notice.innerHTML = '<i class="fa-solid fa-shield-halved text-amber-600"></i> 규정: <strong>간부(장교 및 부사관)</strong>만 배정 가능합니다. (용사는 목록에서 자동 제외됨)';
       } else {
@@ -1763,11 +1803,10 @@
         else if (s.status === '환자') badgeStyle = "bg-purple-100 text-purple-900 border-purple-300";
 
         const card = document.createElement('div');
-        card.className = `p-2.5 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2 ${
-          isSelected 
-            ? 'bg-military-50 border-military-600 ring-2 ring-military-600 shadow-sm' 
+        card.className = `p-2.5 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2 ${isSelected
+            ? 'bg-military-50 border-military-600 ring-2 ring-military-600 shadow-sm'
             : 'bg-white border-slate-200 hover:border-slate-400 hover:bg-slate-50'
-        }`;
+          }`;
 
         // 단일 클릭: 선택 / 더블클릭: 원클릭 즉시 배정!
         card.onclick = () => selectCandidate(s.id);
@@ -1940,7 +1979,7 @@
       const id = document.getElementById('editSoldierId').value;
       const rank = document.getElementById('soldierRank').value;
       const name = document.getElementById('soldierName').value.trim();
-      
+
       const comp = document.getElementById('soldierCompany').value;
       const plat = document.getElementById('soldierPlatoon').value;
       const squ = document.getElementById('soldierSquad').value;
@@ -1993,9 +2032,7 @@
       closeSoldierModal();
       showToast('인원 명단에서 삭제되었습니다.');
     }
-
-    function openConfigModal() { document.getElementById('configModal').classList.remove('hidden'); }
-    function closeConfigModal() { document.getElementById('configModal').classList.add('hidden'); }
   </script>
 </body>
+
 </html>
