@@ -1065,7 +1065,12 @@
     async function loadSoldiers() {
       if (!supabaseClient) return;
       const { data, error } = await supabaseClient.from('soldiers').select('*').order('id', { ascending: true });
-      if (!error && data) {
+      if (error) {
+        console.error('인원 조회 오류:', error);
+        alert('DB 인원 조회 실패: ' + error.message);
+        return;
+      }
+      if (data) {
         soldiersList = data;
         renderSidebarSoldiers();
         updateSummary();
@@ -1086,7 +1091,9 @@
         .gte('duty_date', startDate)
         .lte('duty_date', endDate);
 
-      if (!error && data) {
+      if (error) {
+        console.error('일정 조회 오류:', error);
+      } else if (data) {
         schedulesList = data;
       }
       renderTimetable();
@@ -1501,7 +1508,11 @@
       if (!confirm('해당 근무 배정을 취소하시겠습니까?')) return;
 
       if (supabaseClient) {
-        await supabaseClient.from('schedules').delete().eq('id', scheduleId);
+        const { error } = await supabaseClient.from('schedules').delete().eq('id', scheduleId);
+        if (error) {
+          alert('근무 배정 취소 실패: ' + error.message);
+          return;
+        }
         await loadSchedulesForWeek();
       } else {
         schedulesList = schedulesList.filter(s => s.id != scheduleId);
@@ -1559,8 +1570,16 @@
       ];
 
       if (supabaseClient) {
-        await supabaseClient.from('soldiers').delete().neq('id', 0);
-        await supabaseClient.from('soldiers').insert(defaultSoldiers);
+        const { error: delError } = await supabaseClient.from('soldiers').delete().neq('id', 0);
+        if (delError) {
+          alert('초기화 삭제 실패: ' + delError.message);
+          return;
+        }
+        const { error: insError } = await supabaseClient.from('soldiers').insert(defaultSoldiers);
+        if (insError) {
+          alert('초기화 등록 실패: ' + insError.message);
+          return;
+        }
         await loadSoldiers();
       } else {
         soldiersList = defaultSoldiers.map((s, idx) => ({ id: idx + 1, ...s }));
@@ -1907,10 +1926,12 @@
       };
 
       if (supabaseClient) {
-        if (modalTargetData.scheduleId) {
-          await supabaseClient.from('schedules').update(payload).eq('id', modalTargetData.scheduleId);
-        } else {
-          await supabaseClient.from('schedules').insert([payload]);
+        const { error } = modalTargetData.scheduleId
+          ? await supabaseClient.from('schedules').update(payload).eq('id', modalTargetData.scheduleId)
+          : await supabaseClient.from('schedules').insert([payload]);
+        if (error) {
+          alert('근무 배정 저장 실패: ' + error.message);
+          return;
         }
         await loadSchedulesForWeek();
       } else {
@@ -1932,7 +1953,11 @@
       if (!confirm('이 근무 배정을 취소하시겠습니까?')) return;
 
       if (supabaseClient) {
-        await supabaseClient.from('schedules').delete().eq('id', modalTargetData.scheduleId);
+        const { error } = await supabaseClient.from('schedules').delete().eq('id', modalTargetData.scheduleId);
+        if (error) {
+          alert('근무 배정 취소 실패: ' + error.message);
+          return;
+        }
         await loadSchedulesForWeek();
       } else {
         schedulesList = schedulesList.filter(s => s.id != modalTargetData.scheduleId);
@@ -1991,10 +2016,12 @@
       const payload = { rank, name, squad, status, notes };
 
       if (supabaseClient) {
-        if (id) {
-          await supabaseClient.from('soldiers').update(payload).eq('id', id);
-        } else {
-          await supabaseClient.from('soldiers').insert([payload]);
+        const { error } = id
+          ? await supabaseClient.from('soldiers').update(payload).eq('id', id)
+          : await supabaseClient.from('soldiers').insert([payload]);
+        if (error) {
+          alert('인원 저장 실패: ' + error.message);
+          return;
         }
         await loadSoldiers();
         await loadSchedulesForWeek();
@@ -2019,7 +2046,11 @@
       if (!id || !confirm('정말 이 인원을 명단에서 삭제하시겠습니까?')) return;
 
       if (supabaseClient) {
-        await supabaseClient.from('soldiers').delete().eq('id', id);
+        const { error } = await supabaseClient.from('soldiers').delete().eq('id', id);
+        if (error) {
+          alert('인원 삭제 실패: ' + error.message);
+          return;
+        }
         await loadSoldiers();
         await loadSchedulesForWeek();
       } else {
